@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TaskFlow — Your Productivity OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div class="app">
+
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+      <div class="logo-text">Task<span>Flow</span></div>
+    </div>
+    <div class="quote-badge" id="quoteEl"></div>
+    <div class="header-actions">
+      <button class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)"><i class="fa-solid fa-rotate-left"></i></button>
+      <button class="icon-btn" id="redoBtn" title="Redo (Ctrl+Y)"><i class="fa-solid fa-rotate-right"></i></button>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+    </div>
+  </header>
+
+ 
+  <div class="dashboard">
+    <div class="stat-card total">
+      <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
+      <div class="stat-value" id="statTotal">0</div>
+      <div class="stat-label">Total Tasks</div>
+    </div>
+    <div class="stat-card done">
+      <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+      <div class="stat-value" id="statDone">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card pending">
+      <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+      <div class="stat-value" id="statPending">0</div>
+      <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-card high-p">
+      <div class="stat-icon"><i class="fa-solid fa-fire"></i></div>
+      <div class="stat-value" id="statHigh">0</div>
+      <div class="stat-label">High Priority</div>
+    </div>
+  </div>
+
+
+  <div class="productivity-bar">
+    <div class="prod-label"><i class="fa-solid fa-chart-line"></i> Today's Progress</div>
+    <div class="prod-track"><div class="prod-fill" id="prodFill" style="width:0%"></div></div>
+    <div class="prod-pct" id="prodPct">0%</div>
+  </div>
+
+ 
+  <div class="controls">
+    <div class="search-wrap">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input class="search-input" id="searchInput" placeholder="Search tasks, tags, notes…" />
+    </div>
+    <select class="filter-select" id="filterPriority">
+      <option value="">All Priorities</option>
+      <option value="high">🔴 High</option>
+      <option value="medium">🟡 Medium</option>
+      <option value="low">🟢 Low</option>
+    </select>
+    <select class="filter-select" id="filterCat">
+      <option value="">All Categories</option>
+      <option value="Work">💼 Work</option>
+      <option value="Personal">🏠 Personal</option>
+      <option value="Study">📚 Study</option>
+      <option value="Health">🌿 Health</option>
+      <option value="Other">✨ Other</option>
+    </select>
+    <select class="sort-select" id="sortBy">
+      <option value="created">Sort: Recent</option>
+      <option value="due">Sort: Due Date</option>
+      <option value="priority">Sort: Priority</option>
+      <option value="alpha">Sort: A–Z</option>
+    </select>
+    <button class="add-btn" id="addBtn"><i class="fa-solid fa-plus"></i> Add Task</button>
+  </div>
+
+  <div class="tabs" id="tabsEl">
+    <button class="tab active" data-status="all">All <span class="count" id="tabCountAll">0</span></button>
+    <button class="tab" data-status="pending">Pending <span class="count" id="tabCountPending">0</span></button>
+    <button class="tab" data-status="completed">Done <span class="count" id="tabCountDone">0</span></button>
+  </div>
+
+ 
+  <div class="section-header">
+    <div class="section-title">Tasks</div>
+    <div class="task-count-label" id="taskCountLabel"></div>
+  </div>
+  <div class="task-list" id="taskList"></div>
+
+ 
+  <div class="io-section">
+    <button class="io-btn" id="exportBtn"><i class="fa-solid fa-file-export"></i> Export JSON</button>
+    <label class="io-btn" style="cursor:pointer">
+      <i class="fa-solid fa-file-import"></i> Import JSON
+      <input type="file" accept=".json" id="importInput" style="display:none"/>
+    </label>
+  </div>
+
+  <div class="shortcuts-hint">
+    <kbd>Ctrl+Z</kbd> Undo &nbsp;·&nbsp;
+    <kbd>Ctrl+Y</kbd> Redo &nbsp;·&nbsp;
+    <kbd>N</kbd> New Task &nbsp;·&nbsp;
+    <kbd>/</kbd> Search
+  </div>
+
+</div><!-- /.app -->
+
+<div class="toast" id="toast">
+  <i class="fa-solid fa-circle-check" style="color:var(--accent3)"></i>
+  <span id="toastMsg">Task deleted.</span>
+  <span class="toast-undo" id="toastUndo">Undo</span>
+</div>
+
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">New Task</div>
+      <button class="modal-close" id="modalClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label class="form-label">Task Title *</label>
+        <input class="form-input" id="fTitle" placeholder="What needs to be done?" maxlength="120"/>
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Description / Notes</label>
+        <textarea class="form-textarea" id="fDesc" placeholder="Add details, links, notes…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="fCat">
+          <option value="Work">💼 Work</option>
+          <option value="Personal">🏠 Personal</option>
+          <option value="Study">📚 Study</option>
+          <option value="Health">🌿 Health</option>
+          <option value="Other">✨ Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select class="form-select" id="fPriority">
+          <option value="medium">🟡 Medium</option>
+          <option value="high">🔴 High</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input class="form-input" id="fDate" type="date"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Due Time</label>
+        <input class="form-input" id="fTime" type="time"/>
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Tags (comma separated)</label>
+        <input class="form-input" id="fTags" placeholder="e.g. urgent, client, v2"/>
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Subtasks</label>
+        <div class="subtask-input-row">
+          <input class="form-input" id="fSubInput" placeholder="Add subtask and press +" />
+          <button class="subtask-add-btn" id="fSubAdd"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        <div class="subtask-list-edit" id="fSubList"></div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn-primary" id="modalSave">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
